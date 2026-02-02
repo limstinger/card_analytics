@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Card Analytics Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Leaflet (지도) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="title">
+        <h1>Card Analytics Dashboard</h1>
+        <div class="sub">v_card_sales 기반 · 지역/기간 필터 · 지도 클릭 드릴다운</div>
+      </div>
+
+      <div class="filters">
+        <div class="field">
+          <label>지역(cty_rgn_no)</label>
+          <select id="sel-region">
+            <option value="">(전체)</option>
+          </select>
+          <div class="hint">예: 하남시 41450</div>
+        </div>
+
+        <div class="field">
+          <label>기간(from~to)</label>
+          <div class="row">
+            <input id="inp-from" type="text" placeholder="YYYYMMDD" inputmode="numeric" />
+            <span class="dash">~</span>
+            <input id="inp-to" type="text" placeholder="YYYYMMDD" inputmode="numeric" />
+          </div>
+          <div class="btn-row">
+            <button id="btn-apply" class="btn primary">적용</button>
+            <button id="btn-reset" class="btn">초기화</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>현재 필터</label>
+          <div id="active-filters" class="chips"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI -->
+    <section class="kpi">
+      <div class="card">
+        <div class="label">총 금액(amt)</div>
+        <div class="value" id="kpi-amt">-</div>
+      </div>
+      <div class="card">
+        <div class="label">총 건수(cnt)</div>
+        <div class="value" id="kpi-cnt">-</div>
+      </div>
+      <div class="card">
+        <div class="label">레코드 수</div>
+        <div class="value" id="kpi-rows">-</div>
+      </div>
+      <div class="card">
+        <div class="label">평균단가(amt/cnt)</div>
+        <div class="value" id="kpi-avg">-</div>
+      </div>
+    </section>
+
+    <!-- 지도 + 지역 TOP -->
+    <section class="grid-2">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>지도(시군구 클릭 → 필터 적용)</h2>
+          <div class="panel-sub" id="map-status">
+            GeoJSON 준비 시 자동 표시됩니다.
+          </div>
+        </div>
+        <div id="map"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>지역 TOP 10 (시군구)</h2>
+          <div class="panel-sub">막대 클릭 → 해당 지역 필터 적용</div>
+        </div>
+        <canvas id="chart-regions"></canvas>
+      </div>
+    </section>
+
+    <!-- 차트 -->
+    <section class="grid-2">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>시간대별 소비금액</h2>
+          <div class="panel-sub">x축=hour / y축=amt(억/조 단위)</div>
+        </div>
+        <canvas id="chart-hour"></canvas>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>업종 TOP 10</h2>
+          <div class="panel-sub" id="biz-sub"></div>
+        </div>
+        <canvas id="chart-biz"></canvas>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>성별 × 연령대 소비</h2>
+          <div class="panel-sub">필터 적용 시 분포 변화 확인</div>
+        </div>
+        <canvas id="chart-sex-age"></canvas>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>요일(day)별 소비</h2>
+          <div class="panel-sub">주말/평일 패턴 확인</div>
+        </div>
+        <canvas id="chart-day"></canvas>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>✅ 다음 분석 추천: “지역 선택 → 업종 mix 변화”, “avg_ticket(amt/cnt) 상위 업종”, “시간대×업종 히트맵”</div>
+    </footer>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
